@@ -52,7 +52,7 @@ def shown_criteria(name, shown):
                 (lg >= -5.0, f"Littlewood nah am DP-Optimum: {_pct(lg)}")]
     if name == "Reichliche Kapazität":
         return [(fg >= -5.0, f"FCFS auf der gezeigten Sequenz nah am DP-Optimum: {_pct(fg)}"),
-                (lg >= -2.0, f"Littlewood praktisch optimal: {_pct(lg)}")]
+                (lg >= -2.0, f"Littlewood höchstens 2 % unter DP: {_pct(lg)}")]
     if name == "Kleiner Preisaufschlag":
         return [(fg >= -8.0, f"FCFS auf der gezeigten Sequenz nah am DP-Optimum: {_pct(fg)}")]
     if name == "Großer Preisaufschlag":

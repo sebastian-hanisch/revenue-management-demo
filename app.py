@@ -5,9 +5,9 @@ Sebastian Hanisch - Operations Research und Machine Learning
 Welle 4 (letzte) der Seefracht-Linie: welche Buchungen soll eine Reederei annehmen, wenn Container-
 Slots knapp sind und zwei Frachtklassen um sie konkurrieren - guenstige "Spot"-Fracht, die frueh bucht,
 und teure "Premium"-Fracht, die erst spaet bucht? Anders als bei den ersten drei Wellen ist die exakte
-DP-Loesung hier NICHT die Hauptempfehlung: Littlewoods klassische, 1972 hergeleitete geschlossene
-Formel kommt verblueffend nah ans DP-Optimum und ist die operative Empfehlung der Hauptansicht; DP
-dient nur als Referenz im Exakt-Tab.
+DP-Loesung hier NICHT die Hauptempfehlung: Littlewoods geschlossene Regel (1972), je Epoche neu
+angewandt, ist die operative Empfehlung der Hauptansicht (in den Presets hoechstens 1,29 % unter dem
+DP-Optimum); DP dient nur als Referenz im Exakt-Tab.
 
 Lauffaehig mit: streamlit run app.py
 """
@@ -214,9 +214,8 @@ with st.expander("Wie funktioniert diese Demo?"):
 Buchungsgelegenheiten (Epochen); je Epoche kommt mit Wahrscheinlichkeit π_hi(n) eine Premium-Anfrage, mit π_lo(n) eine Spot-Anfrage, sonst keine - beide Wahrscheinlichkeiten wandern über die Epochen
 (Spot früh häufiger, Premium spät häufiger). Jede Anfrage muss **sofort** angenommen oder abgelehnt werden (online), ohne die Zukunft zu kennen.
 
-**Littlewoods Regel und warum sie fast reicht.** Spot wird nur angenommen, wenn die verbleibende Kapazität über dem Schutzniveau für erwartete künftige Premium-Nachfrage liegt (geschlossene
-Formel, 1972). Sie kommt empirisch verblüffend nah ans echte DP-Optimum (in den fünf Presets -0,06 % bis -1,29 %; über das gesamte Reglerraster bei 30 Epochen zwischen etwa +0,1 % und -5 %, am weitesten bei knapper Kapazität und premium-armer Nachfrage) - die eigentliche Botschaft dieser Demo: man braucht fast nie die volle
-Rückwärts-Induktion.
+**Littlewoods Regel und wie nah sie kommt.** Spot wird nur angenommen, wenn die verbleibende Kapazität über dem Schutzniveau für erwartete künftige Premium-Nachfrage liegt (geschlossene
+Formel, 1972). Die Regel setzt voraus, dass alle günstigen Anfragen vor den teuren kommen (McGill und van Ryzin 1999). Hier kommen sie gemischt, deshalb rechnet die Demo das Schutzniveau in jeder Epoche neu. Diese Anwendung ist eine Heuristik; ihr gemessener Abstand zum DP-Optimum liegt in den fünf Presets bei -0,06 % bis -1,29 %, über das Reglerraster bei 30 Epochen zwischen etwa +0,1 % und -5 % (Stichprobenwerte, am weitesten bei knapper Kapazität und premium-armer Nachfrage). Das Optimum selbst liefert die Rückwärts-Induktion (DP), hier als Referenz.
 
 **Warum FCFS bei knapper Kapazität und großem Preisunterschied am meisten verliert.** FCFS füllt die Slots blind mit den früh eintreffenden Spot-Buchungen und muss danach jede Premium-Anfrage
 ablehnen - siehe die Zeitleiste oben und den Kernabschnitt (die Lücke lebt an der Kapazitätsgrenze, nicht im komfortablen Bereich).
@@ -224,7 +223,7 @@ ablehnen - siehe die Zeitleiste oben und den Kernabschnitt (die Lücke lebt an d
 **Grenzen dieses Modells** (bewusst so gewählt, damit die Aussage ehrlich bleibt):
 
 - **Kein No-Show/Overbooking** - das klassische Littlewood-Modell (1972) ohne Ausfallquote, um den Klassenschutz-Effekt sauber zu isolieren.
-- **Nur zwei Frachtklassen** - Littlewoods Formel ist für genau diesen Fall bewiesen nah-optimal.
+- **Nur zwei Frachtklassen** - Littlewoods Formel behandelt genau zwei Klassen; ihre Optimalität setzt unter anderem voraus, dass alle günstigen Anfragen vor den teuren kommen, bei gemischtem Eintreffen wie hier ist sie nicht gesichert.
 - **Nachfragewahrscheinlichkeiten exakt bekannt**, kein Prognosefehler - der natürliche ML-Baustein für eine spätere Version, hier nicht getestet.
 - **Nachfragekurven synthetisch**, nicht an echten Buchungsdaten kalibriert.
 - **Keine dynamische Preisanpassung** - nur Annahme/Ablehnung, keine Preisänderung.
@@ -255,13 +254,13 @@ with st.expander("📐 Mathematische Formulierung"):
 **Epochen und Ankünfte.** Epoche $n \in \{0, \dots, N-1\}$; mit Wahrscheinlichkeit $\pi_{hi}(n)$ trifft eine Premium-Anfrage ein (Preis $r_{hi}$), mit $\pi_{lo}(n)$ eine Spot-Anfrage (Preis $r_{lo}$),
 sonst keine.
 
-**Littlewoods Regel (1972).** Spot bei Restkapazität $c$ nur annehmen, wenn $c > y^\ast(n)$; $y^\ast(n)$ ist das kleinste $y$ mit $P(\text{verbleibende Premium-Nachfrage ab } n > y) \leq r_{lo} / r_{hi}$.
+**Littlewoods Regel (1972).** Spot bei Restkapazität $c$ nur annehmen, wenn $c > y^\ast(n)$; $y^\ast(n)$ ist das kleinste $y$ mit $P(\text{Premium-Nachfrage ab Epoche } n \text{ (einschließlich)} > y) \leq r_{lo} / r_{hi}$. Weil die Anfragen gemischt eintreffen, ist die Anwendung je Epoche eine Heuristik.
 
 **DP (exakt).** $V(n, c) = \pi_{hi}(n) \cdot \max(r_{hi} + V(n+1, c-1),\, V(n+1, c)) + \pi_{lo}(n) \cdot \max(r_{lo} + V(n+1, c-1),\, V(n+1, c)) + (\text{Rest}) \cdot V(n+1, c)$, mit $V(N, \cdot) = 0$.
 $V(0, C)$ ist der optimale erwartete Gesamtertrag; DP ist nur im **Erwartungswert** an jedem Entscheidungspunkt optimal, nicht pfadweise für eine einzelne realisierte Sequenz.
 
 **Handinstanz.** Zwei Epochen, Epoche 0 sicher Spot, Epoche 1 sicher Premium, Kapazität 1: DP verwirft den Spot korrekt in Epoche 0, um die Kapazität für die sichere Premium-Anfrage zu schützen -
-Erwartungswert $= r_{hi}$ exakt (`tests/test_solve.py`, portiert aus `messreihe_revenue/check.py`).
+Erwartungswert $= r_{hi}$ exakt (`tests/test_solve.py`).
 
 **Hindsight-Orakel.** Rückblickend beste Auswahl: alle eingetroffenen Anfragen nach Preis sortiert, die besten $C$ nehmen - keine online umsetzbare Politik, nur obere Schranke für den Wert von Information.
 

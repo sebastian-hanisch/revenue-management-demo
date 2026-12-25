@@ -40,10 +40,10 @@ POLICY_DESCRIPTIONS = {
                  "Kontrast-Baseline: zeigt, wie teuer blinde Annahme wird.",
     POLICY_LITTLEWOOD: "Geschlossene Regel (Littlewood-Regel, 1972): Spot wird nur angenommen, wenn die "
                        "verbleibende Kapazität über dem Schutzniveau für erwartete künftige Premium-Nachfrage "
-                       "liegt. Die operative Empfehlung der Hauptansicht - praktisch optimal, ohne "
-                       "Rückwärts-Induktion.",
+                       "liegt, je Epoche neu berechnet. Die operative Empfehlung der Hauptansicht, ohne "
+                       "Rückwärts-Induktion; hier eine Heuristik, weil die Anfragen gemischt eintreffen.",
     POLICY_DP: "Rückwärts-Induktion über (Epoche, Restkapazität) - das echte Online-Optimum in diesem "
-              "Modell. Referenz im Exakt-Tab, beweist wie nah Littlewood herankommt.",
+              "Modell. Referenz im Exakt-Tab, zeigt wie nah Littlewood herankommt.",
 }
 EXACT_TAB_LABEL = "🎯 DP (exakt)"
 COMPARISON_TAB_LABEL = "📊 Vergleich"

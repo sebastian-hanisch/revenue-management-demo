@@ -129,7 +129,7 @@ def generate_rvm_pdf(capacity, n_epochs, r_hi, r_lo, demand_mix, seed, shown, st
     pdf.set_font("Helvetica", "", 9)
     for text in [
         "Zwei Frachtklassen: Spot (niedriger Preis, bucht überwiegend früh) und Premium (hoher Preis, bucht überwiegend spät) bewerben sich laufend um Container-Slots. Jede Anfrage muss sofort angenommen oder abgelehnt werden (online), ohne die Zukunft zu kennen.",
-        "Littlewoods Regel (1972): Spot wird nur angenommen, wenn die verbleibende Kapazität über dem Schutzniveau für erwartete künftige Premium-Nachfrage liegt - eine geschlossene Formel, keine Rückwärts-Induktion.",
+        "Littlewoods Regel (1972): Spot wird nur angenommen, wenn die verbleibende Kapazität über dem Schutzniveau für erwartete künftige Premium-Nachfrage liegt - eine geschlossene Formel, keine Rückwärts-Induktion. Sie setzt voraus, dass alle günstigen Anfragen vor den teuren kommen; hier wird sie je Epoche neu angewandt (Heuristik).",
         "DP (Rückwärts-Induktion über Epoche und Restkapazität) ist das echte Online-Optimum, aber nur im ERWARTUNGSWERT an jedem Entscheidungspunkt - nicht pfadweise für eine einzelne Sequenz optimal.",
         "Kein No-Show/Overbooking, nur zwei Frachtklassen, Nachfragewahrscheinlichkeiten exakt bekannt (kein Prognosefehler) - bewusste Vereinfachungen, um den Klassenschutz-Effekt sauber zu isolieren.",
     ]:
